@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daze — Il tuo preventivo fotovoltaico</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --indigo:      #2B3BAB;
+    --indigo-deep: #1A2570;
+    --indigo-dark: #111840;
+    --indigo-mid:  #1E2D8F;
+    --gold:        #F5C842;
+    --gold-light:  rgba(245,200,66,0.15);
+    --green:       #22C78A;
+    --green-light: rgba(34,199,138,0.15);
+    --white:       #FFFFFF;
+    --off-white:   #F4F5FA;
+    --border:      rgba(255,255,255,0.08);
+    --border-card: rgba(43,59,171,0.18);
+    --text-main:   #111840;
+    --text-mid:    #4A5280;
+    --text-muted:  #8A90B4;
+    --radius:      12px;
+    --radius-lg:   18px;
+    --radius-xl:   24px;
+  }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--off-white); color: var(--text-main); min-height: 100vh; line-height: 1.6; }
+
+  /* HEADER */
+  header { background: var(--indigo-dark); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.03em; }
+  .logo-mark { width: 32px; height: 32px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .logo-mark svg { width: 16px; height: 16px; fill: none; stroke: var(--indigo-dark); stroke-width: 2.5; stroke-linecap: round; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-tag { font-size: 11px; font-weight: 600; color: var(--gold); background: var(--gold-light); padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(245,200,66,0.3); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* LAYOUT */
+  .page { max-width: 1240px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+  .top-row { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+  .page-eyebrow { font-size: 11px; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+  .page-subtitle { font-size: 28px; font-weight: 800; color: var(--indigo-dark); letter-spacing: -0.04em; line-height: 1.1; }
+  .layout { display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  /* CARD */
+  .card { background: #fff; border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: 0 2px 12px rgba(43,59,171,0.06); }
+  .card-title { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--indigo); margin-bottom: 1.25rem; }
+  .field { margin-bottom: 1.1rem; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 13px; color: var(--text-mid); margin-bottom: 5px; font-weight: 600; }
+  .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+  input[type=number], select { width: 100%; height: 40px; padding: 0 12px; font-size: 14px; font-family: inherit; border: 1.5px solid #E0E4F0; border-radius: var(--radius); background: var(--off-white); color: var(--text-main); outline: none; appearance: none; transition: border 0.15s, box-shadow 0.15s; }
+  input[type=number]:focus, select:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(43,59,171,0.1); }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A90B4' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; cursor: pointer; }
+  .toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .toggle-btn { padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: 99px; border: 1.5px solid #E0E4F0; background: #fff; cursor: pointer; color: var(--text-mid); transition: all 0.15s; outline: none; font-family: inherit; }
+  .toggle-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+  .toggle-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .divider { height: 1px; background: #F0F2FA; margin: 1.25rem 0; }
+  .results-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* HERO DARK CARD */
+  .saving-hero { background: linear-gradient(135deg, var(--indigo-dark) 0%, var(--indigo-mid) 100%); border-radius: var(--radius-xl); padding: 1.75rem; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 8px 32px rgba(17,24,64,0.18); }
+  @media (max-width: 600px) { .saving-hero { grid-template-columns: 1fr 1fr; } }
+  .hero-item-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.45); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .hero-item-value { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .hero-item-value.sun   { color: var(--gold); }
+  .hero-item-value.teal  { color: var(--green); }
+  .hero-item-value.white { color: #fff; }
+  .hero-item-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 5px; }
+
+  /* BREAKDOWN COSTI */
+  .cost-breakdown { background: var(--off-white); border: 1px solid #E8EAF5; border-radius: var(--radius); padding: 1rem 1.1rem; font-size: 13px; }
+  .cost-row { display: flex; justify-content: space-between; padding: 5px 0; color: var(--text-mid); border-bottom: 1px solid #F0F2FA; }
+  .cost-row:last-child { border-bottom: none; }
+  .cost-row.total { font-weight: 800; color: var(--indigo-dark); font-size: 14px; padding-top: 10px; margin-top: 4px; border-top: 2px solid #E0E4F0; border-bottom: none; }
+  .cost-row.section { font-weight: 700; color: var(--indigo); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 12px; border-bottom: none; }
+
+  /* METRICHE */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 600px) { .metrics-grid { grid-template-columns: 1fr 1fr; } }
+  .metric { background: var(--off-white); border: 1px solid #E8EAF5; border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .metric-value { font-size: 22px; font-weight: 800; color: var(--text-main); letter-spacing: -0.03em; line-height: 1; }
+  .metric-value.accent { color: var(--indigo); }
+  .metric-unit { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* PAYBACK */
+  .payback-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; }
+  .payback-track { height: 10px; background: #E8EAF5; border-radius: 99px; overflow: hidden; }
+  .payback-fill { height: 100%; border-radius: 99px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .payback-fill.good { background: linear-gradient(90deg, #1A8A60, var(--green)); }
+  .payback-fill.ok   { background: linear-gradient(90deg, #B8860B, var(--gold)); }
+  .payback-fill.slow { background: linear-gradient(90deg, #C0392B, #E74C3C); }
+
+  /* BARRE FLUSSO */
+  .flow-row { margin-bottom: 14px; }
+  .flow-row:last-child { margin-bottom: 0; }
+  .flow-meta { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .flow-name { font-size: 13px; font-weight: 600; color: var(--text-mid); }
+  .flow-pct { font-size: 13px; font-weight: 700; color: var(--text-main); }
+  .flow-track { height: 8px; background: #E8EAF5; border-radius: 99px; overflow: hidden; }
+  .flow-fill { height: 100%; border-radius: 99px; transition: width 0.5s; }
+  .flow-fill.solar { background: linear-gradient(90deg, var(--indigo), #5B6EE8); }
+  .flow-fill.grid  { background: #C8CCE0; }
+
+  /* RACCOMANDAZIONE */
+  .rec-card { background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-deep) 100%); border-radius: var(--radius-xl); padding: 1.75rem; color: #fff; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 32px rgba(43,59,171,0.25); }
+  .rec-card .card-title { color: rgba(255,255,255,0.5); }
+  .rec-title { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+  .rec-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 1rem; line-height: 1.6; }
+  .rec-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .rec-chip { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.15); border-radius: 99px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+  .rec-warn { background: rgba(255,255,255,0.08); border-radius: var(--radius); padding: 10px 14px; font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.6; border: 1px solid rgba(255,255,255,0.1); }
+  .rec-limit { background: #FFFBF0; border: 1.5px solid var(--gold); border-radius: var(--radius-lg); padding: 1.5rem; }
+
+  /* TABELLA */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .compare-table th { text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--indigo); padding: 0 8px 10px 0; border-bottom: 2px solid #E8EAF5; white-space: nowrap; }
+  .compare-table td { padding: 9px 8px 9px 0; border-bottom: 1px solid #F0F2FA; color: var(--text-mid); vertical-align: middle; white-space: nowrap; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr.active-row td { color: var(--text-main); font-weight: 700; background: rgba(43,59,171,0.03); }
+  .badge-sel { background: var(--gold-light); color: #8B6200; font-size: 10px; font-weight: 700; border-radius: 99px; padding: 2px 8px; margin-left: 4px; border: 1px solid rgba(245,200,66,0.4); }
+  .saving-cell { color: var(--indigo); font-weight: 700; }
+  .saving-cell-dim { color: var(--text-muted); }
+
+  /* ALERT */
+  .warning-box { background: #FFFBF0; border: 1.5px solid var(--gold); border-radius: var(--radius); padding: 10px 14px; font-size: 12px; color: #7A5800; margin-bottom: 1rem; line-height: 1.6; }
+  .footnote { font-size: 11px; color: var(--text-muted); line-height: 1.7; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #F0F2FA; }
+
+  /* PULSANTE */
+  .btn-save { display: inline-flex; align-items: center; gap: 7px; background: var(--indigo); color: #fff; border: none; border-radius: 99px; padding: 10px 22px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit; box-shadow: 0 4px 12px rgba(43,59,171,0.3); }
+  .btn-save:hover { background: var(--indigo-deep); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(43,59,171,0.35); }
+
+  @media print { header, .btn-save { display: none; } body { background: #fff; } .card { border: 1px solid #ccc; break-inside: avoid; box-shadow: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>
+    </div>
+    daze
+  </div>
+  <div class="header-right">
+    <span class="header-tag">Preventivo</span>
+  </div>
+</header>
+
+<div class="page">
+  <div class="top-row">
+    <div>
+      <div class="page-title">Stima risparmio & investimento</div>
+      <div class="page-subtitle">Quanto risparmia il cliente?</div>
+    </div>
+    <button class="btn-save" onclick="window.print()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Salva / Stampa
+    </button>
+  </div>
+
+  <div class="layout">
+    <!-- SINISTRA: INPUT -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+      <div class="card">
+        <div class="card-title">Dati cliente</div>
+        <div class="field">
+          <label for="spesa">Spesa bimestrale bolletta (€)</label>
+          <input type="number" id="spesa" value="300" min="20" max="4000" step="5" oninput="calcola()" />
+        </div>
+        <div class="field">
+          <label for="consumi">Consumi annui (kWh)</label>
+          <input type="number" id="consumi" value="3600" min="200" max="30000" step="100" oninput="calcola()" />
+        </div>
+        <div class="field">
+          <label for="tetto">Spazio disponibile sul tetto (m²)</label>
+          <input type="number" id="tetto" value="30" min="4" max="300" step="1" oninput="calcola()" />
+          <div class="hint">1 pannello = 2 m² · 470 W — solo superficie utile e soleggiata</div>
+        </div>
+        <div class="field">
+          <label for="zona">Zona geografica</label>
+          <select id="zona" onchange="calcola()">
+            <option value="1200">Nord Italia (1.200 h eq./kWp)</option>
+            <option value="1350" selected>Centro Italia (1.350 h eq./kWp)</option>
+            <option value="1500">Sud Italia (1.500 h eq./kWp)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pr">Performance Ratio</label>
+          <select id="pr" onchange="calcola()">
+            <option value="0.78">0,78 — conservativo (ombreggiature, tetto non ottimale)</option>
+            <option value="0.82" selected>0,82 — tipico residenziale</option>
+            <option value="0.85">0,85 — ottimale (esposizione sud, nessuna ombra)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="prezzo">Prezzo energia bolletta (€/kWh)</label>
+          <input type="number" id="prezzo" value="0.26" min="0.10" max="0.60" step="0.01" oninput="calcola()" />
+          <div class="hint">Usa totale bolletta ÷ kWh consumati per un valore preciso</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Configurazione impianto</div>
+        <div class="field">
+          <label>Tipo di fornitura</label>
+          <div class="toggle-group" id="fornitura-group">
+            <button class="toggle-btn active" onclick="setFornitura('mono',this)">Monofase</button>
+            <button class="toggle-btn" onclick="setFornitura('tri',this)">Trifase</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Potenza inverter Daze</label>
+          <div class="toggle-group" id="inverter-group"></div>
+          <div class="hint" id="inverter-hint"></div>
+        </div>
+        <div class="field">
+          <label>Tipo pannello</label>
+          <div class="toggle-group" id="pannello-group">
+            <button class="toggle-btn active" onclick="setPannello('standard',this)">AIKO Standard (€64)</button>
+            <button class="toggle-btn" onclick="setPannello('fullblack',this)">AIKO Full Black (€107)</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Batteria di accumulo</label>
+          <div class="toggle-group" id="batteria-group"></div>
+          <div class="hint" id="batteria-hint"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Wallbox / Dazebox</label>
+          <div class="toggle-group" id="wallbox-group"></div>
+          <div class="hint" id="wallbox-hint"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Caratteristiche installazione</div>
+        <div class="field">
+          <label for="tipo-tetto">Tipo di copertura tetto</label>
+          <select id="tipo-tetto" onchange="calcola()">
+            <option value="coppi">Coppi / Tegole (€45/pannello)</option>
+            <option value="lamiera">Lamiera grecata (€40/pannello)</option>
+            <option value="piano">Tetto piano (€60/pannello)</option>
+            <option value="pietra">Pietra (€55/pannello)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pendenza">Pendenza tetto</label>
+          <select id="pendenza" onchange="calcola()">
+            <option value="piana">Da 0° a 5° (€50/pannello)</option>
+            <option value="media" selected>Da 5° a 35° (€40/pannello)</option>
+            <option value="alta">Oltre 35° (€45/pannello)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="altezza">Altezza edificio</label>
+          <select id="altezza" onchange="calcola()">
+            <option value="bassa">Fino a 9m (€420 fisso)</option>
+            <option value="alta">Oltre 9m (€890 fisso)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="viaggio">Distanza sede installatore</label>
+          <select id="viaggio" onchange="calcola()">
+            <option value="300">Fino a 100 km (€300)</option>
+            <option value="300">Oltre 100 km (€300 + €0,50/km extra)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="margine">Margine commerciale (%)</label>
+          <input type="number" id="margine" value="30" min="0" max="100" step="1" oninput="calcola()" />
+          <div class="hint">Applicato sul totale costi HW + lavoro + servizi</div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="extra-costo">Costi extra (€, opzionale)</label>
+          <input type="number" id="extra-costo" value="0" min="0" max="50000" step="100" oninput="calcola()" />
+          <div class="hint">Ponteggio, adeguamenti particolari, paesaggistica ecc.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Profilo consumo cliente</div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Presenza diurna in casa</label>
+          <div class="toggle-group" id="profilo-group">
+            <button class="toggle-btn" onclick="setProfilo('bassa',this)">Bassa</button>
+            <button class="toggle-btn active" onclick="setProfilo('media',this)">Media</button>
+            <button class="toggle-btn" onclick="setProfilo('alta',this)">Alta</button>
+          </div>
+          <div class="hint" id="profilo-desc">Famiglia tipo — qualcuno in casa al pomeriggio</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DESTRA: RISULTATI -->
+    <div class="results-stack">
+
+      <div id="rec-box"></div>
+
+      <!-- HERO -->
+      <div class="saving-hero">
+        <div>
+          <div class="hero-item-label">Risparmio annuo</div>
+          <div class="hero-item-value sun" id="hero-risp-anno">€ –</div>
+          <div class="hero-item-sub" id="hero-risp-mese">– €/mese</div>
+        </div>
+        <div>
+          <div class="hero-item-label">Prezzo di vendita</div>
+          <div class="hero-item-value white" id="hero-costo">€ –</div>
+          <div class="hero-item-sub">IVA 10% inclusa</div>
+        </div>
+        <div>
+          <div class="hero-item-label">Payback stimato</div>
+          <div class="hero-item-value teal" id="hero-payback">– anni</div>
+          <div class="hero-item-sub" id="hero-copertura">–% bolletta coperta</div>
+        </div>
+      </div>
+
+      
+
+      <!-- PAYBACK & ROI -->
+      <div class="card">
+        <div class="card-title">Ritorno sull'investimento</div>
+        <div class="payback-label">
+          <span>Oggi</span>
+          <span id="pb-label-mid">–</span>
+          <span>25 anni (vita impianto)</span>
+        </div>
+        <div class="payback-track">
+          <div class="payback-fill good" id="payback-bar" style="width:0%"></div>
+        </div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:6px;" id="payback-detail">–</div>
+        <div class="divider"></div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label">Risparmio 10 anni</div>
+            <div class="metric-value accent" id="m-risp10">–</div>
+            <div class="metric-unit">€</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Risparmio 25 anni</div>
+            <div class="metric-value accent" id="m-risp25">–</div>
+            <div class="metric-unit">€</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">ROI a 25 anni</div>
+            <div class="metric-value accent" id="m-roi">–</div>
+            <div class="metric-unit">%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETTAGLIO ENERGETICO -->
+      <div class="card">
+        <div class="card-title">Dettaglio energetico</div>
+        <div id="warning-autoconsumo" class="warning-box" style="display:none;"></div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label">Produzione annua</div>
+            <div class="metric-value" id="m-prod">–</div>
+            <div class="metric-unit">kWh/anno</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Autoconsumo</div>
+            <div class="metric-value accent" id="m-auto">–</div>
+            <div class="metric-unit">kWh/anno</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Immessa in rete</div>
+            <div class="metric-value" id="m-immessa">–</div>
+            <div class="metric-unit">kWh/anno</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Risparmio mensile</div>
+            <div class="metric-value accent" id="m-risp-mese">–</div>
+            <div class="metric-unit">€/mese</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Bolletta residua</div>
+            <div class="metric-value" id="m-boll-res">–</div>
+            <div class="metric-unit">€/mese</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Copertura bolletta</div>
+            <div class="metric-value accent" id="m-perc">–</div>
+            <div class="metric-unit">% coperta</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="flow-row">
+          <div class="flow-meta"><span class="flow-name">🌞 Dal fotovoltaico</span><span class="flow-pct" id="flow-fv-pct">–%</span></div>
+          <div class="flow-track"><div class="flow-fill solar" id="flow-fv-bar" style="width:0%"></div></div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-meta"><span class="flow-name">🔌 Dalla rete</span><span class="flow-pct" id="flow-rete-pct">–%</span></div>
+          <div class="flow-track"><div class="flow-fill grid" id="flow-rete-bar" style="width:100%"></div></div>
+        </div>
+        <div class="footnote">
+          Stima energetica basata su PVGIS (ore equivalenti), PR selezionato, autoconsumo residenziale realistico 25–40% senza batteria / 65–90% con accumulo. Prezzi impianto dal preventivatore Daze 2026 con margine commerciale applicato + IVA 10%. Non include incentivi Ecobonus/IRPEF o GSE Scambio sul Posto. Valori indicativi.
+        </div>
+      </div>
+
+      <!-- TABELLA CONFRONTO -->
+      <div class="card">
+        <div class="card-title">Confronto configurazioni Daze</div>
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Inverter</th>
+                <th>Batteria</th>
+                <th>Pannelli</th>
+                <th>Prezzo vendita</th>
+                <th>Risp./anno</th>
+                <th>Payback</th>
+                <th>Copertura</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
+        <div class="hint" style="margin-top:10px;">Grigio = non installabile con lo spazio tetto disponibile</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── COSTANTI FISICHE ──────────────────────────────────────
+  const W_PANNELLO  = 470;
+  const MQ_PANNELLO = 2;
+  const KWP_EXTRA   = 1.0;   // oversizing pannelli vs inverter
+  const IVA         = 0.10;
+
+  // ── PREZZI HW DAL PREVENTIVATORE DAZE 2026 ───────────────
+  const INVERTER_COSTO = { 3.6: 537, 4.6: 545, 6: 575, 8: 817, 10: 846 };
+  const INVERTER_INST  = { 3.6: 150, 4.6: 150, 6: 150, 8: 150, 10: 150 };
+
+  const PANNELLO_COSTO = { standard: 64, fullblack: 107 };
+
+  // Batterie: costo unitario + installazione
+  // Wallbox — costi totali dal listino Daze 2026
+  const WALLBOX_OPTS = [
+    { id: 'none',   label: 'Nessuna',                       costo: 0,      inst_mono: 0,   inst_tri: 0   },
+    { id: 'promo',  label: 'PROMO Daze Home 5m Mono',       costo: 208.77, inst_mono: 200, inst_tri: 0   },
+    { id: 'h5m',    label: 'Dazebox Home 5m Monofase',      costo: 208.77, inst_mono: 200, inst_tri: 0   },
+    { id: 'h7m',    label: 'Dazebox Home 7m Monofase',      costo: 218.61, inst_mono: 200, inst_tri: 0   },
+    { id: 'h5t',    label: 'Dazebox Home 5m Trifase',       costo: 245.66, inst_mono: 0,   inst_tri: 400 },
+    { id: 'h7t',    label: 'Dazebox Home 7m Trifase',       costo: 260.41, inst_mono: 0,   inst_tri: 400 },
+  ];
+
+  // Batterie monofase: SOLUNA 5kWh × unità (€490/cad, inst €100/cad)
+  // Mono: SOLUNA 5kWh × unità (€490/cad hw, €100/cad inst). 10kWh = 2×5kWh
+  const BATTERIE_HW_MONO = { 0:0, 5:490, 10:980, 15:1470, 20:1960 };
+  const BATTERIE_INST_MONO= { 0:0, 5:100, 10:200, 15:300, 20:400  };
+  // Batterie trifase: SOLUNA 10kWh HV (€1830/cad, inst €200/cad)
+  const BATTERIE_HW_TRI  = { 0:0, 10:1830, 15:2320, 20:3660, 25:4150, 30:5490 };
+  const BATTERIE_INST_TRI = { 0:0, 10:200,  15:300,  20:400,  25:500,  30:600  };
+
+  // Quadri elettrici
+  const QUADRO_COSTO = { 3.6: 200, 4.6: 200, 6: 200, 8: 400, 10: 500 };
+  const QUADRO_INST  = { 3.6: 40,  4.6: 40,  6: 40,  8: 80,  10: 80  };
+
+  // EMS e Power Meter (sempre inclusi)
+  const EMS_COSTO  = 83;  const EMS_INST   = 50;
+  const METER_MONO_COSTO = 21; const METER_MONO_INST = 50;
+  const METER_TRI_COSTO  = 40; const METER_TRI_INST  = 80;
+
+  // Costi fissi servizi
+  const SOPRALLUOGO     = 150;
+  const PRATICA_ENEA    = 50;
+  const PRATICA_ALLACCIO_FINO11 = 250;
+  const PRATICA_ALLACCIO_OLTRE11 = 350;
+  const VIAGGIO         = 300;
+  const SPEDIZIONE      = 200;  // tutte le regioni
+
+  // Cavo CC (50m) + calata
+  const CAVO_CC   = 70;
+  const CALATA_CC = 150;
+
+  // Tipo tetto €/pannello
+  const TETTO_TIPO = { coppi: 45, lamiera: 40, piano: 60, pietra: 55 };
+  // Pendenza €/pannello (manodopera)
+  const TETTO_PEND = { piana: 50, media: 40, alta: 45 };
+  // Altezza edificio (fisso)
+  const ALTEZZA    = { bassa: 420, alta: 890 };
+
+  // ── INVERTER/BATTERIE DISPONIBILI ────────────────────────
+  const INVERTER = { mono: [3.6, 4.6, 6], tri: [8, 10] };
+  const BATTERIE = { mono: [0, 5, 10, 15, 20], tri: [0, 10, 15, 20, 25, 30] };
+
+  const PROFILI = {
+    bassa: { base: 0.25, desc: 'Coppia/single fuori casa di giorno — consumi concentrati sera e mattina' },
+    media: { base: 0.30, desc: 'Famiglia tipo — qualcuno in casa al pomeriggio, consumi sera/mattina' },
+    alta:  { base: 0.40, desc: 'Presenza continua in casa — smart working, pensionati, famiglia numerosa' }
+  };
+
+  // ── STATO ────────────────────────────────────────────────
+  let fornitura   = 'mono';
+  let inverterKw  = 3.6;
+  let batteriaKwh = 0;
+  let wallboxId   = 'none';
+  let profiloBase = 0.30;
+  let tipoPannello = 'standard';
+
+  // ── HELPERS ───────────────────────────────────────────────
+  function pannelliPerKw(kw) { return Math.ceil(((kw + KWP_EXTRA) * 1000) / W_PANNELLO); }
+  function mqPerKw(kw)       { return pannelliPerKw(kw) * MQ_PANNELLO; }
+
+  function calcAutoconsumoPerc(prodAnno, consumiAnno, batt, base) {
+    let p;
+    if      (batt === 0)  p = base;
+    else if (batt <= 5)   p = Math.min(base + 0.30, 0.68);
+    else if (batt <= 10)  p = Math.min(base + 0.40, 0.78);
+    else if (batt <= 15)  p = Math.min(base + 0.45, 0.83);
+    else if (batt <= 20)  p = Math.min(base + 0.48, 0.87);
+    else if (batt <= 25)  p = Math.min(base + 0.50, 0.90);
+    else                  p = Math.min(base + 0.52, 0.93);
+    if (prodAnno > 0) p = Math.min(p, consumiAnno / prodAnno);
+    return p;
+  }
+
+  // ── CALCOLO PREZZO IMPIANTO (logica preventivatore Daze 2026) ────────
+  // prezzoIva = totCosti × MARKUP_PREV × (marginePerc/30)
+  // MARKUP_PREV = 1.7332 calibrato su 2 casi reali (IVA inclusa, errore ~€5 su €12.000)
+  // Costi: pannello €64, inverter/batteria/quadro/ems/meter a costo HW
+  //        installazione voce per voce, servizi fissi €950
+  // Formula reale preventivatore v9: prezzo = costi / (1 - margine% - provvigioni%) × IVA
+  // Margine 30% e provvigioni 7.83% sono mark-on sul prezzo di vendita
+  const PROVVIGIONI = 0.0783;  // RGIOVY 1% + Delivery 0.5% + RSales 1% + FSR 1.33% + Marketing 4%
+
+  function calcolaPrezzo(kw, batt, nPannelli, forn, tipoTetto, pendenza, altezza, marginePerc, extraCosto, pannello) {
+    const isMono = forn === 'mono';
+
+    // HW — costi hardware puri dal listino Daze 2026
+    const prezzoUnitPannello = pannello === 'fullblack' ? 107 : 64;
+    const hwPannelli  = nPannelli * prezzoUnitPannello;
+    const hwInverter  = INVERTER_COSTO[kw]  || 0;
+    const _b = Number(batt);
+    const hwBatteria  = isMono ? (BATTERIE_HW_MONO[_b]||0) : (BATTERIE_HW_TRI[_b]||0);
+    const hwQuadro    = QUADRO_COSTO[kw]   || 0;
+    const hwEms       = EMS_COSTO;
+    const hwMeter     = isMono ? METER_MONO_COSTO : METER_TRI_COSTO;
+    const totHW       = hwPannelli + hwInverter + hwBatteria + hwQuadro + hwEms + hwMeter;
+
+    // LAVORO — installazione voce per voce
+    const nBattUnita  = batt > 0 ? Math.ceil(batt / 5) : 0;
+    const lavInv      = 150;
+    const lavCavo     = 70;
+    const lavCalata   = 150;
+    const lavQuadro   = isMono ? (QUADRO_INST[kw]||40) : (QUADRO_INST[kw]||80);
+    const lavBatt     = isMono ? (BATTERIE_INST_MONO[_b]||0) : (BATTERIE_INST_TRI[_b]||0);
+    const lavEms      = 50;
+    const lavMeter    = isMono ? 50 : 80;
+    const lavAlt      = ALTEZZA[altezza] || 420;
+    const lavTetto    = nPannelli * (TETTO_TIPO[tipoTetto] || 45);
+    const lavPend     = nPannelli * (TETTO_PEND[pendenza]  || 40);
+    const lavCavoLAN  = 100 + 2 * nPannelli;  // cavo LAN €100 fisso + €2/pannello (manodopera)
+    const totLavoro   = lavInv + lavCavo + lavCalata + lavQuadro + lavBatt + lavEms + lavMeter + lavAlt + lavTetto + lavPend + lavCavoLAN;
+    const lavFisso    = lavInv + lavCavo + lavCalata + lavQuadro + lavBatt + lavEms + lavMeter + lavAlt + lavCavoLAN;
+
+    // WALLBOX
+    const _wb      = WALLBOX_OPTS.find(o => o.id === wallboxId) || WALLBOX_OPTS[0];
+    const hwWallbox= _wb.costo;
+    const lavWallbox= isMono ? _wb.inst_mono : _wb.inst_tri;
+
+    // SERVIZI FISSI
+    const totServizi  = 150 + 50 + 250 + 180 + extraCosto; // sopralluogo+ENEA+allaccio+viaggio effettivo
+
+    const totHW_fin   = totHW + hwWallbox;
+    const totLav_fin  = totLavoro + lavWallbox;
+    const totCosti    = totHW_fin + totLav_fin + totServizi;
+
+    // PREZZO FINALE: ratio calibrato su casi reali, IVA inclusa
+    // Prezzo vendita = costi / (1 - margine% - provvigioni%), poi + IVA 10%
+    const prezzoNoIva = totCosti / (1 - (marginePerc/100) - PROVVIGIONI);
+    const prezzoIva   = Math.round(prezzoNoIva * 1.10);
+
+    // Per breakdown visivo
+    const margineEuro = prezzoNoIva - totCosti;
+
+    return {
+      totHW: totHW_fin, hwPannelli, hwInverter, hwBatteria, hwQuadro, hwEms, hwMeter, hwWallbox, lavWallbox,
+      totLavoro, lavFisso, lavTetto,
+      totServizi, extraCosto,
+      totCosti, margineEuro, marginePerc, prezzoNoIva, prezzoIva,
+      nBattUnita, prezzoUnitPannello
+    };
+  }
+
+  // ── STIMA ENERGETICA ─────────────────────────────────────
+  function stimaEnergia(kw, batt, zona, pr, prezzo, consumiAnno, base, spesaMese) {
+    const prod     = Math.round((kw + KWP_EXTRA) * zona * pr);
+    const acPerc   = calcAutoconsumoPerc(prod, consumiAnno, batt, base);
+    const autoKwh  = Math.round(prod * acPerc);
+    const rispAnno = Math.round(autoKwh * prezzo);
+    const rispMese = Math.round(rispAnno / 12);
+    const perc     = spesaMese > 0 ? Math.min(100, Math.round((rispMese / spesaMese) * 100)) : 0;
+    return { prod, autoKwh, acPerc, rispAnno, rispMese, perc };
+  }
+
+  // ── RENDER PULSANTI ───────────────────────────────────────
+  function setFornitura(tipo, btn) {
+    fornitura = tipo;
+    document.querySelectorAll('#fornitura-group .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderInverterBtns();
+    calcola();
+  }
+
+  function setPannello(tipo, btn) {
+    tipoPannello = tipo;
+    document.querySelectorAll('#pannello-group .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calcola();
+  }
+
+  function renderInverterBtns() {
+    const group = document.getElementById('inverter-group');
+    const opts   = INVERTER[fornitura];
+    inverterKw   = opts[0];
+    group.innerHTML = '';
+    opts.forEach((kw, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'toggle-btn' + (i === 0 ? ' active' : '');
+      btn.textContent = kw + ' kW';
+      btn.onclick = function () {
+        group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        inverterKw = kw;
+        renderBatteriaBtns();
+        calcola();
+      };
+      group.appendChild(btn);
+    });
+    aggiornaInverterHint();
+    renderBatteriaBtns();
+  }
+
+  function renderWallboxBtns() {
+    const group = document.getElementById('wallbox-group');
+    const hint  = document.getElementById('wallbox-hint');
+    const isMono = fornitura === 'mono';
+    group.innerHTML = '';
+    wallboxId = 'none';
+    WALLBOX_OPTS.forEach((opt, i) => {
+      // Mostra solo opzioni compatibili con il tipo di fornitura
+      if (opt.id !== 'none' && isMono && (opt.id === 'h5t' || opt.id === 'h7t')) return;
+      if (opt.id !== 'none' && !isMono && (opt.id === 'promo' || opt.id === 'h5m' || opt.id === 'h7m')) return;
+      const btn = document.createElement('button');
+      btn.className = 'toggle-btn' + (opt.id === 'none' ? ' active' : '');
+      btn.textContent = opt.id === 'none' ? 'Nessuna' : opt.label.replace('Dazebox Home ', '').replace('PROMO Daze Home ', 'PROMO ');
+      btn.onclick = function() {
+        group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        wallboxId = opt.id;
+        const sel = WALLBOX_OPTS.find(o => o.id === wallboxId);
+        hint.textContent = sel && sel.id !== 'none' ? sel.label + ' · HW €' + sel.costo.toFixed(2) + ' + inst €' + (isMono ? sel.inst_mono : sel.inst_tri) : '';
+        calcola();
+      };
+      group.appendChild(btn);
+    });
+    hint.textContent = '';
+  }
+
+  function aggiornaInverterHint() {
+    const p  = pannelliPerKw(inverterKw);
+    const mq = mqPerKw(inverterKw);
+    document.getElementById('inverter-hint').textContent =
+      inverterKw + ' kW inv. → ' + p + ' pannelli (' + (inverterKw + KWP_EXTRA).toFixed(1) + ' kWp nominali) · ' + mq + ' m²';
+  }
+
+  function renderBatteriaBtns() {
+    const group = document.getElementById('batteria-group');
+    const opts  = BATTERIE[fornitura];
+    batteriaKwh = 0;
+    group.innerHTML = '';
+    opts.forEach((kwh, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'toggle-btn' + (i === 0 ? ' active' : '');
+      btn.textContent = kwh === 0 ? 'Nessuna' : kwh + ' kWh';
+      btn.onclick = function () {
+        group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        batteriaKwh = kwh;
+        aggiornaBatteriaHint();
+        calcola();
+      };
+      group.appendChild(btn);
+    });
+    aggiornaBatteriaHint();
+    renderWallboxBtns();
+  }
+
+  function aggiornaBatteriaHint() {
+    document.getElementById('batteria-hint').textContent =
+      fornitura === 'mono' ? 'Monofase: Nessuna · 5 · 10 · 15 · 20 kWh' : 'Trifase: Nessuna · 10 · 15 · 20 · 25 · 30 kWh';
+  }
+
+  function setProfilo(tipo, btn) {
+    profiloBase = PROFILI[tipo].base;
+    document.getElementById('profilo-desc').textContent = PROFILI[tipo].desc;
+    document.querySelectorAll('#profilo-group .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calcola();
+  }
+
+  // ── CALCOLO PRINCIPALE ────────────────────────────────────
+  function calcola() {
+    const spesaBim    = parseFloat(document.getElementById('spesa').value)      || 0;
+    const spesa       = spesaBim / 2;
+    const consumiAnno = parseFloat(document.getElementById('consumi').value)    || 0;
+    const tetto       = parseFloat(document.getElementById('tetto').value)      || 0;
+    const zona        = parseFloat(document.getElementById('zona').value)       || 1350;
+    const pr          = parseFloat(document.getElementById('pr').value)         || 0.82;
+    const prezzo      = parseFloat(document.getElementById('prezzo').value)     || 0.26;
+    const tipoTetto   = document.getElementById('tipo-tetto').value;
+    const pendenza    = document.getElementById('pendenza').value;
+    const altezza     = document.getElementById('altezza').value;
+    const margine     = parseFloat(document.getElementById('margine').value)    || 30;
+    const extraCosto  = parseFloat(document.getElementById('extra-costo').value)|| 0;
+
+    aggiornaInverterHint();
+    aggiornaBatteriaHint();
+
+    const nPannelli = pannelliPerKw(inverterKw);
+    const en  = stimaEnergia(inverterKw, batteriaKwh, zona, pr, prezzo, consumiAnno, profiloBase, spesa);
+    const pz  = calcolaPrezzo(inverterKw, batteriaKwh, nPannelli, fornitura, tipoTetto, pendenza, altezza, margine, extraCosto, tipoPannello);
+
+    const bollRes = Math.max(0, Math.round(spesa - en.rispMese));
+    const immessa = Math.max(0, en.prod - en.autoKwh);
+    const payback = en.rispAnno > 0 ? Math.round((pz.prezzoIva / en.rispAnno) * 10) / 10 : null;
+
+    // Warning
+    const warnBox = document.getElementById('warning-autoconsumo');
+    if (en.prod > consumiAnno * 1.3 && batteriaKwh === 0) {
+      warnBox.style.display = 'block';
+      warnBox.textContent = '⚠️ Impianto sovradimensionato rispetto ai consumi. Senza batteria una quota va in rete a basso valore. Valuta un accumulo.';
+    } else { warnBox.style.display = 'none'; }
+
+    // HERO
+    document.getElementById('hero-risp-anno').textContent = '€ ' + en.rispAnno.toLocaleString('it-IT');
+    document.getElementById('hero-risp-mese').textContent = en.rispMese.toLocaleString('it-IT') + ' €/mese';
+    document.getElementById('hero-costo').textContent     = '€ ' + pz.prezzoIva.toLocaleString('it-IT');
+    document.getElementById('hero-payback').textContent   = payback ? payback + ' anni' : '–';
+    document.getElementById('hero-copertura').textContent = en.perc + '% bolletta coperta';
+
+    // BREAKDOWN COSTI
+    const fmt = v => '€ ' + Math.round(v).toLocaleString('it-IT');
+    document.getElementById('cost-breakdown-content').innerHTML =
+      '<div class="cost-breakdown">' +
+        '<div class="cost-row section"><span>Hardware</span><span></span></div>' +
+        '<div class="cost-row"><span>Pannelli (' + nPannelli + ' × €' + pz.prezzoUnitPannello + ')</span><span>' + fmt(pz.hwPannelli) + '</span></div>' +
+        '<div class="cost-row"><span>Inverter Helio ' + inverterKw + ' kW</span><span>' + fmt(pz.hwInverter) + '</span></div>' +
+        (batteriaKwh > 0 ? '<div class="cost-row"><span>Batteria ' + batteriaKwh + ' kWh (' + pz.nBattUnita + ' unità SOLUNA)</span><span>' + fmt(pz.hwBatteria) + '</span></div>' : '') +
+        '<div class="cost-row"><span>Quadro + EMS + Power Meter</span><span>' + fmt(pz.hwQuadro + pz.hwEms + pz.hwMeter) + '</span></div>' +
+        (wallboxId !== 'none' ? '<div class="cost-row"><span>Wallbox ' + (WALLBOX_OPTS.find(o=>o.id===wallboxId)||{label:''}).label + '</span><span>' + fmt((WALLBOX_OPTS.find(o=>o.id===wallboxId)||{costo:0}).costo + (fornitura==='mono'?(WALLBOX_OPTS.find(o=>o.id===wallboxId)||{inst_mono:0}).inst_mono:(WALLBOX_OPTS.find(o=>o.id===wallboxId)||{inst_tri:0}).inst_tri)) + '</span></div>' : '') +
+        '<div class="cost-row"><span><strong>Totale HW</strong></span><span><strong>' + fmt(pz.totHW) + '</strong></span></div>' +
+        '<div class="cost-row section"><span>Installazione</span><span></span></div>' +
+        '<div class="cost-row"><span>Manodopera impianto (fisso)</span><span>' + fmt(pz.lavFisso) + '</span></div>' +
+        '<div class="cost-row"><span>Installazione tetto (' + nPannelli + ' pannelli)</span><span>' + fmt(pz.lavTetto) + '</span></div>' +
+        '<div class="cost-row"><span><strong>Totale installazione</strong></span><span><strong>' + fmt(pz.totLavoro) + '</strong></span></div>' +
+        '<div class="cost-row section"><span>Servizi fissi</span><span></span></div>' +
+        '<div class="cost-row"><span>Sopralluogo + ENEA + allaccio + viaggio</span><span>' + fmt(600) + '</span></div>' +
+        (extraCosto > 0 ? '<div class="cost-row"><span>Costi extra</span><span>' + fmt(extraCosto) + '</span></div>' : '') +
+        '<div class="cost-row section"><span>Prezzo finale</span><span></span></div>' +
+        '<div class="cost-row"><span>Totale costi</span><span>' + fmt(pz.totCosti) + '</span></div>' +
+        '<div class="cost-row"><span>Margine + provvigioni (' + margine + '%)</span><span>+ ' + fmt(pz.margineEuro) + '</span></div>' +
+        '<div class="cost-row"><span>IVA 10%</span><span>inclusa</span></div>' +
+        '<div class="cost-row total"><span>🏷️ Prezzo di vendita IVA inclusa</span><span>€ ' + pz.prezzoIva.toLocaleString('it-IT') + '</span></div>' +
+      '</div>';
+
+    // PAYBACK & ROI
+    if (payback && en.rispAnno > 0) {
+      const risp10  = Math.round(en.rispAnno * 10);
+      const risp25  = Math.round(en.rispAnno * 25);
+      const roi25   = Math.round(((risp25 - pz.prezzoIva) / pz.prezzoIva) * 100);
+      const pbPct   = Math.min(100, Math.round((payback / 25) * 100));
+      const pbClass = payback <= 8 ? 'good' : payback <= 12 ? 'ok' : 'slow';
+      document.getElementById('payback-bar').className   = 'payback-fill ' + pbClass;
+      document.getElementById('payback-bar').style.width = pbPct + '%';
+      document.getElementById('pb-label-mid').textContent = 'Payback: ' + payback + ' anni';
+      document.getElementById('payback-detail').textContent =
+        'Investimento recuperato in ' + payback + ' anni · poi puro risparmio per i restanti ' + Math.max(0,(25 - payback)).toFixed(0) + ' anni';
+      document.getElementById('m-risp10').textContent = '€ ' + risp10.toLocaleString('it-IT');
+      document.getElementById('m-risp25').textContent = '€ ' + risp25.toLocaleString('it-IT');
+      document.getElementById('m-roi').textContent    = roi25 + '%';
+    }
+
+    // ENERGETICO
+    document.getElementById('m-prod').textContent      = en.prod.toLocaleString('it-IT');
+    document.getElementById('m-auto').textContent      = en.autoKwh.toLocaleString('it-IT');
+    document.getElementById('m-immessa').textContent   = immessa.toLocaleString('it-IT');
+    document.getElementById('m-risp-mese').textContent = '€ ' + en.rispMese.toLocaleString('it-IT');
+    document.getElementById('m-boll-res').textContent  = '€ ' + bollRes;
+    document.getElementById('m-perc').textContent      = en.perc + '%';
+    document.getElementById('flow-fv-pct').textContent   = en.perc + '%';
+    document.getElementById('flow-rete-pct').textContent = (100 - en.perc) + '%';
+    document.getElementById('flow-fv-bar').style.width   = en.perc + '%';
+    document.getElementById('flow-rete-bar').style.width = (100 - en.perc) + '%';
+
+    renderRaccomandazione(consumiAnno, spesa, zona, pr, prezzo, tetto, tipoTetto, pendenza, altezza, margine, extraCosto);
+    renderCompare(zona, pr, prezzo, consumiAnno, spesa, tetto, tipoTetto, pendenza, altezza, margine, extraCosto);
+  }
+
+  // ── RACCOMANDAZIONE ───────────────────────────────────────
+  function renderRaccomandazione(consumiAnno, spesaMese, zona, pr, prezzo, tetto, tipoTetto, pendenza, altezza, margine, extraCosto) {
+    const kwpIdeale   = Math.round((consumiAnno / (zona * pr)) * 10) / 10;
+    const pannelliMax = Math.floor(tetto / MQ_PANNELLO);
+
+    const allConfigs = [];
+    INVERTER.mono.forEach(kw => BATTERIE.mono.forEach(batt => allConfigs.push({ kw, batt, forn: 'mono' })));
+    INVERTER.tri.forEach(kw  => BATTERIE.tri.forEach(batt  => allConfigs.push({ kw, batt, forn: 'tri'  })));
+    const fattibili = allConfigs.filter(c => pannelliPerKw(c.kw) <= pannelliMax);
+
+    if (fattibili.length === 0) {
+      document.getElementById('rec-box').innerHTML =
+        '<div class="rec-limit"><div class="card-title" style="color:var(--sun-dark)">⚠️ Spazio insufficiente</div>' +
+        '<p style="font-size:13px;color:var(--gray-700)">Con ' + tetto + ' m² non è installabile nemmeno il modello più piccolo (' + pannelliPerKw(3.6) + ' pannelli · ' + mqPerKw(3.6) + ' m² necessari).</p></div>';
+      return;
+    }
+
+    // Criterio: miglior payback (minimo) = compromesso ottimale costo speso vs bolletta coperta.
+    // Ingrandire l'impianto migliora il payback finché i pannelli extra vengono autoconsumati;
+    // oltre il fabbisogno il payback peggiora (energia ceduta in rete a basso valore).
+    let best = null, bestPayback = Infinity;
+    fattibili.forEach(c => {
+      const en = stimaEnergia(c.kw, c.batt, zona, pr, prezzo, consumiAnno, profiloBase, spesaMese);
+      const pz = calcolaPrezzo(c.kw, c.batt, pannelliPerKw(c.kw), c.forn, tipoTetto, pendenza, altezza, margine, extraCosto, tipoPannello);
+      const costoTot = pz.prezzoIva + extraCosto;
+      const payback  = en.rispAnno > 0 ? costoTot / en.rispAnno : Infinity;
+      if (payback < bestPayback) { bestPayback = payback; best = { ...c, ...en, pz, pannelli: pannelliPerKw(c.kw), mq: mqPerKw(c.kw) }; }
+    });
+
+    const forniMsg = best.forn === 'mono' ? 'Monofase' : 'Trifase';
+    const battMsg  = best.batt === 0 ? 'senza batteria' : 'con batteria ' + best.batt + ' kWh';
+    const pb       = best.rispAnno > 0 ? Math.round((best.pz.prezzoIva / best.rispAnno) * 10) / 10 : null;
+
+    let motivazione = '';
+    const ratio = kwpIdeale > 0 ? (best.kw + KWP_EXTRA) / kwpIdeale : 1;
+    if (ratio > 1.25 && best.batt === 0) {
+      motivazione = 'Miglior rapporto investimento/risparmio. Una batteria permetterebbe di autoconsumare l\'energia in eccesso invece di cederla in rete.';
+    } else if (best.mq >= tetto - 4) {
+      motivazione = 'Sfrutta al meglio lo spazio tetto disponibile col miglior ritorno sull\'investimento (payback ' + pb + ' anni).';
+    } else {
+      motivazione = 'Miglior compromesso costo/copertura: ' + best.prod.toLocaleString('it-IT') + ' kWh prodotti vs ' + consumiAnno.toLocaleString('it-IT') + ' kWh consumati, payback ' + pb + ' anni.';
+    }
+
+    document.getElementById('rec-box').innerHTML =
+      '<div class="rec-card">' +
+        '<div class="card-title">🎯 Configurazione consigliata</div>' +
+        '<div class="rec-title">' + best.kw + ' kW ' + forniMsg + ' · ' + battMsg + '</div>' +
+        '<div class="rec-sub">' + best.pannelli + ' pannelli · ' + best.mq + ' m² · risparmio <strong>€ ' + best.rispAnno.toLocaleString('it-IT') + '/anno</strong> · prezzo <strong>€ ' + best.pz.prezzoIva.toLocaleString('it-IT') + '</strong></div>' +
+        '<div class="rec-chips">' +
+          '<span class="rec-chip">📐 kWp ideali: ' + kwpIdeale + '</span>' +
+          '<span class="rec-chip">🏠 Pannelli: ' + best.pannelli + '</span>' +
+          '<span class="rec-chip">📏 ' + best.mq + ' / ' + tetto + ' m²</span>' +
+          '<span class="rec-chip">⚡ ' + best.perc + '% coperta</span>' +
+          (pb ? '<span class="rec-chip">💰 Payback: ' + pb + ' anni</span>' : '') +
+        '</div>' +
+        '<div class="rec-warn">💡 ' + motivazione + '</div>' +
+      '</div>';
+  }
+
+  // ── TABELLA CONFRONTO ─────────────────────────────────────
+  function renderCompare(zona, pr, prezzo, consumiAnno, spesaMese, tetto, tipoTetto, pendenza, altezza, margine, extraCosto) {
+    const allConfigs = [];
+    INVERTER.mono.forEach(kw => BATTERIE.mono.forEach(batt => allConfigs.push({ kw, batt, forn: 'mono' })));
+    INVERTER.tri.forEach(kw  => BATTERIE.tri.forEach(batt  => allConfigs.push({ kw, batt, forn: 'tri'  })));
+    const pannelliMax = Math.floor(tetto / MQ_PANNELLO);
+
+    const tbody = document.getElementById('compare-body');
+    tbody.innerHTML = '';
+    allConfigs.forEach(c => {
+      const nP    = pannelliPerKw(c.kw);
+      const entra = nP <= pannelliMax;
+      const en    = stimaEnergia(c.kw, c.batt, zona, pr, prezzo, consumiAnno, profiloBase, spesaMese);
+      const pz    = calcolaPrezzo(c.kw, c.batt, nP, c.forn, tipoTetto, pendenza, altezza, margine, extraCosto, tipoPannello);
+      const pb    = en.rispAnno > 0 ? Math.round((pz.prezzoIva / en.rispAnno) * 10) / 10 : '–';
+      const isCur = (c.kw === inverterKw && c.batt === batteriaKwh);
+      const tr    = document.createElement('tr');
+      if (isCur) tr.className = 'active-row';
+      if (!entra) tr.style.opacity = '0.32';
+      const tipo = c.forn === 'mono' ? 'Mono' : 'Tri';
+      tr.innerHTML =
+        '<td>' + c.kw + ' kW ' + tipo + (isCur ? '<span class="badge-sel">Sel.</span>' : '') + (!entra ? ' <span style="font-size:10px;color:var(--gray-400)">no spazio</span>' : '') + '</td>' +
+        '<td>' + (c.batt === 0 ? '–' : c.batt + ' kWh') + '</td>' +
+        '<td>' + nP + ' (' + (nP*MQ_PANNELLO) + ' m²)</td>' +
+        '<td>€ ' + pz.prezzoIva.toLocaleString('it-IT') + '</td>' +
+        '<td class="' + (isCur ? 'saving-cell' : (entra ? 'saving-cell-dim' : '')) + '">€ ' + en.rispAnno.toLocaleString('it-IT') + '</td>' +
+        '<td>' + (pb !== '–' ? pb + ' a' : '–') + '</td>' +
+        '<td>' + en.perc + '%</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ── INIT ──────────────────────────────────────────────────
+  renderInverterBtns();
+  renderWallboxBtns();
+  calcola();
+</script>
+</body>
+</html>

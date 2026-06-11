@@ -1,0 +1,47 @@
+SIMULATORE FOTOVOLTAICO DAZE
+=============================
+
+Questo pacchetto contiene due versioni del simulatore:
+
+
+1) daze_simulatore_INTERNO.html
+   --------------------------------
+   Versione COMPLETA per uso interno (commerciali / agenti Daze).
+   Mostra tutto: prezzi di costo, margine, provvigioni, breakdown
+   dettagliato di ogni voce, payback e ROI.
+   NON condividere con i clienti finali.
+
+
+2) daze_simulatore_CLIENTE.html
+   --------------------------------
+   Versione semplificata da mostrare ai clienti.
+   Mostra solo: prezzo finale, risparmio in bolletta, payback,
+   copertura % e configurazione consigliata.
+   Senza il dettaglio dei costi interni.
+
+
+COME USARLO
+-----------
+Basta fare doppio click sul file: si apre nel browser
+(Chrome, Edge, Safari, qualsiasi). Nessuna installazione.
+Funziona anche offline.
+
+
+COME CONDIVIDERLO ONLINE (link per tutti)
+------------------------------------------
+1. Vai su  app.netlify.com/drop
+2. Trascina il file nella pagina
+3. In 20 secondi hai un link da mandare via WhatsApp o email
+
+
+NOTA SULLA SICUREZZA DEI PREZZI
+--------------------------------
+Anche nella versione CLIENTE, una persona molto esperta potrebbe
+risalire ad alcuni valori aprendo il codice della pagina.
+Per i clienti finali va comunque benissimo. Se serve protezione
+totale dei margini servirebbe un sito con server dedicato.
+
+
+I calcoli sono basati sul Preventivatore Daze 2026 versione 9.
+I valori sono indicativi: per il preventivo ufficiale fa fede
+sempre il sopralluogo tecnico.
